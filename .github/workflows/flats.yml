@@ -1,13 +1,13 @@
 name: flats
 
 # Builds every package in packages.json whose upstream head or files changed, publishes the OSTree repo to GitHub Pages and
-# attaches .flatpak bundles to a release. Triggers: this repo changes, a 30-minute poll of the upstream repos, manual, or a dispatch.
+# attaches .flatpak bundles to a release. Triggers: this repo changes, a daily poll of the upstream repos, manual, or a dispatch.
 on:
   push:
     branches: [main]
     paths: [packages/**, packages.json, scripts/**, .github/workflows/**]
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "17 4 * * *"   # daily, 04:17 UTC (off the hour: scheduled runs on :00 get delayed)
   workflow_dispatch:
     inputs:
       force:

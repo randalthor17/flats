@@ -16,5 +16,5 @@ Use it (unsigned remote, HTTPS only):
 How it runs (`.github/workflows/flats.yml`): `scripts/plan.py` compares each package's upstream head and files with the last published
 `state.json` and builds only what changed (matrix: one job per package and branch, in a `flatpak-github-actions` image with the SDK);
 `scripts/publish.sh` merges the new commits into the live repo (other packages keep their refs), regenerates summary and static deltas,
-and writes `state.json`. Triggers: a push here, a poll every 30 minutes, manual dispatch (with "force"), or a `repository_dispatch`
+and writes `state.json`. Triggers: a push here, a daily poll, manual dispatch (with "force"), or a `repository_dispatch`
 of type `upstream-updated`. Add a package or KDE branch: edit `packages.json` (and add the manifest under `packages/`).

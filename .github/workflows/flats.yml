@@ -56,7 +56,7 @@ jobs:
         run: |
           m=${{ matrix.dir }}/.manifest.yml
           sed -e 's/@BRANCH@/${{ matrix.branch }}/g' -e 's/@COMMIT@/${{ matrix.commit }}/g' "${{ matrix.dir }}/${{ matrix.manifest }}" > "$m"
-          flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --force-clean \
+          flatpak-builder --disable-rofiles-fuse --force-clean \
             --default-branch='${{ matrix.branch }}' --repo=out/repo --state-dir=.fb build "$m"
           printf '{"key":"%s/%s","files":"%s","commit":"%s","kind":"%s"}\n' '${{ matrix.id }}' '${{ matrix.branch }}' '${{ matrix.files }}' '${{ matrix.commit }}' '${{ matrix.kind }}' > out/meta.json
       - uses: actions/upload-artifact@v4

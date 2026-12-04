@@ -18,3 +18,7 @@ How it runs (`.github/workflows/flats.yml`): `scripts/plan.py` compares each pac
 `scripts/publish.sh` merges the new commits into the live repo (other packages keep their refs), regenerates summary and static deltas,
 and writes `state.json`. Triggers: a push here, a daily poll of the upstream repos, or a manual run (with "force"). Add a package or KDE branch: edit `packages.json`
 (and add the manifest under `packages/`).
+
+## License
+
+MIT, Copyright (c) 2026 S. M. A Kahar Auhon: see [LICENSE](LICENSE). This covers the manifests, scripts and workflow; the packaged software keeps its own license (m3e style: see its repository; VESTA: jp-minerals.org terms).

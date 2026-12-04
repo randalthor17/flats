@@ -54,6 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build ${{ matrix.id }} (${{ matrix.branch }})
         run: |
+          mkdir -p out
           m=${{ matrix.dir }}/.manifest.yml
           sed -e 's/@BRANCH@/${{ matrix.branch }}/g' -e 's/@COMMIT@/${{ matrix.commit }}/g' "${{ matrix.dir }}/${{ matrix.manifest }}" > "$m"
           flatpak-builder --disable-rofiles-fuse --force-clean \

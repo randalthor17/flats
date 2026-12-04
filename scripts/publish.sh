@@ -16,6 +16,7 @@ for r in "$art"/*/repo; do
   for ref in $(ostree --repo="$r" refs | grep -E "^(app|runtime)/"); do
     c=$(ostree --repo="$r" rev-parse "$ref")
     ostree --repo="$repo" pull-local "$r" "$c"
+    ostree --repo="$repo" refs --delete "$ref" 2>/dev/null || true   # the mirrored live repo already has this ref (older commit)
     ostree --repo="$repo" refs --create="$ref" "$c"
     echo "added $ref -> $c"
   done

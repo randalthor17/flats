@@ -6,7 +6,7 @@
       "dir": "packages/org.kde.KStyle.M3E",
       "manifest": "manifest.yml",
       "kind": "runtime",
-      "upstream": { "repo": "randalthor17/material-dms-themes", "ref": "m3e-rewrite" },
+      "upstream": { "repo": "randalthor17/material-dms-themes", "ref": "master" },
       "builds": [
         { "branch": "6.10", "image": "kde-6.10" },
         { "branch": "6.11", "image": "kde-6.11" }

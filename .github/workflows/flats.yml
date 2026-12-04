@@ -1,7 +1,7 @@
 name: flats
 
 # Builds every package in packages.json whose upstream head or files changed, publishes the OSTree repo to GitHub Pages and
-# attaches .flatpak bundles to a release. Triggers: this repo changes, a daily poll of the upstream repos, manual, or a dispatch.
+# attaches .flatpak bundles to a release. Triggers: this repo changes, a daily poll of the upstream repos, manual, or manual.
 on:
   push:
     branches: [main]
@@ -14,8 +14,6 @@ on:
         description: Rebuild everything
         type: boolean
         default: false
-  repository_dispatch:
-    types: [upstream-updated]
 
 permissions:
   contents: write   # releases

@@ -60,10 +60,12 @@ jobs:
           flatpak-builder --disable-rofiles-fuse --force-clean \
             --default-branch='${{ matrix.branch }}' --repo=out/repo --state-dir=.fb build "$m"
           printf '{"key":"%s/%s","files":"%s","commit":"%s","kind":"%s"}\n' '${{ matrix.id }}' '${{ matrix.branch }}' '${{ matrix.files }}' '${{ matrix.commit }}' '${{ matrix.kind }}' > out/meta.json
+      - name: Pack (artifacts drop the empty directories OSTree needs)
+        run: tar -C out -cf out.tar repo meta.json
       - uses: actions/upload-artifact@v4
         with:
           name: build-${{ matrix.slug }}
-          path: out
+          path: out.tar
           retention-days: 3
 
   publish:
@@ -81,6 +83,7 @@ jobs:
       - name: Merge into the published repo
         run: |
           shopt -s nullglob
+          for d in artifacts/*/; do tar -xf "$d/out.tar" -C "$d"; done
           [ -n "$(ls -d artifacts/*/repo 2>/dev/null)" ] || { echo "no successful builds"; exit 1; }
           RUN_NUMBER=${{ github.run_number }} scripts/publish.sh "$SITE_URL" site
       - name: Bundles

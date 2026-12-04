@@ -13,7 +13,7 @@ ostree --repo="$repo" remote delete live
 
 # 2. add the new builds (refs: runtime/ID/arch/branch or app/ID/arch/branch; appstream/summary are regenerated below)
 for r in "$art"/*/repo; do
-  for ref in $(ostree --repo="$r" refs | grep -E '^(app|runtime)/'); do
+  for ref in $(ostree --repo="$r" refs | grep -E "^(app|runtime)/"); do
     c=$(ostree --repo="$r" rev-parse "$ref")
     ostree --repo="$repo" pull-local "$r" "$c"
     ostree --repo="$repo" refs --create="$ref" "$c"

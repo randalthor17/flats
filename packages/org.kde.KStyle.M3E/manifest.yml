@@ -1,0 +1,20 @@
+# m3e Qt Widgets style as a Flatpak extension (extension point org.kde.KStyle) for one KDE runtime branch.
+# @BRANCH@ and @COMMIT@ are filled in by the workflow (one build per branch; Qt plugins only load into the Qt they were built for).
+id: org.kde.KStyle.M3E
+runtime: org.kde.Platform
+runtime-version: "@BRANCH@"
+sdk: org.kde.Sdk
+build-extension: true
+separate-locales: false
+appstream-compose: false
+modules:
+  - name: m3e-style
+    buildsystem: simple
+    build-commands:
+      - cmake -S qt-style -B _b -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - cmake --build _b --target m3estyle
+      - install -Dm755 _b/plugins/styles/libm3estyle.so ${FLATPAK_DEST}/styles/libm3estyle.so
+    sources:
+      - type: git
+        url: https://github.com/randalthor17/material-dms-themes.git
+        commit: "@COMMIT@"

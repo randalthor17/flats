@@ -1,0 +1,112 @@
+name: flats
+
+# Builds every package in packages.json whose upstream head or files changed, publishes the OSTree repo to GitHub Pages and
+# attaches .flatpak bundles to a release. Triggers: this repo changes, a 30-minute poll of the upstream repos, manual, or a dispatch.
+on:
+  push:
+    branches: [main]
+    paths: [packages/**, packages.json, scripts/**, .github/workflows/**]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild everything
+        type: boolean
+        default: false
+  repository_dispatch:
+    types: [upstream-updated]
+
+permissions:
+  contents: write   # releases
+  pages: write
+  id-token: write
+
+concurrency:
+  group: flats
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: python3 scripts/plan.py "$SITE_URL/state.json" ${{ inputs.force && '--force' || '' }}
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:${{ matrix.image }}
+      options: --privileged
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.id }} (${{ matrix.branch }})
+        run: |
+          m=${{ matrix.dir }}/.manifest.yml
+          sed -e 's/@BRANCH@/${{ matrix.branch }}/g' -e 's/@COMMIT@/${{ matrix.commit }}/g' "${{ matrix.dir }}/${{ matrix.manifest }}" > "$m"
+          flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --force-clean \
+            --default-branch='${{ matrix.branch }}' --repo=out/repo --state-dir=.fb build "$m"
+          printf '{"key":"%s/%s","files":"%s","commit":"%s","kind":"%s"}\n' '${{ matrix.id }}' '${{ matrix.branch }}' '${{ matrix.files }}' '${{ matrix.commit }}' '${{ matrix.kind }}' > out/meta.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.slug }}
+          path: out
+          retention-days: 3
+
+  publish:
+    needs: [plan, build]
+    if: ${{ always() && needs.plan.outputs.any == 'true' && needs.build.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: build-*
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq flatpak ostree jq >/dev/null
+      - name: Merge into the published repo
+        run: |
+          shopt -s nullglob
+          [ -n "$(ls -d artifacts/*/repo 2>/dev/null)" ] || { echo "no successful builds"; exit 1; }
+          RUN_NUMBER=${{ github.run_number }} scripts/publish.sh "$SITE_URL" site
+      - name: Bundles
+        run: |
+          mkdir bundles
+          for m in artifacts/*/meta.json; do
+            key=$(jq -r .key "$m"); kind=$(jq -r .kind "$m"); id=${key%%/*}; branch=${key##*/}
+            [ "$kind" = runtime ] && flatpak build-bundle --runtime site/repo "bundles/${id}-${branch}.flatpak" "$id" "$branch"
+          done
+          ls -la bundles
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(jq -r '.key + " @ " + (.commit[0:12] // "-")' artifacts/*/meta.json | sed 's/^/- /')
+          gh release create "r${{ github.run_number }}" bundles/* --title "r${{ github.run_number }}" --notes "$notes" || \
+            gh release create "r${{ github.run_number }}" --title "r${{ github.run_number }}" --notes "$notes"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

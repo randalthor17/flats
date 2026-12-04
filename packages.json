@@ -1,0 +1,26 @@
+{
+  "_doc": "One entry per Flatpak. builds: one job per branch, run in the matching flatpak-github-actions image (SDK preinstalled). upstream: git repo/ref whose head is the source (@COMMIT@ in the manifest); a new head triggers a rebuild. Entries without upstream rebuild when files under their package dir change.",
+  "packages": [
+    {
+      "id": "org.kde.KStyle.M3E",
+      "dir": "packages/org.kde.KStyle.M3E",
+      "manifest": "manifest.yml",
+      "kind": "runtime",
+      "upstream": { "repo": "randalthor17/material-dms-themes", "ref": "m3e-rewrite" },
+      "builds": [
+        { "branch": "6.10", "image": "kde-6.10" },
+        { "branch": "6.11", "image": "kde-6.11" }
+      ]
+    },
+    {
+      "id": "org.jp_minerals.VESTA",
+      "dir": "packages/org.jp_minerals.VESTA",
+      "manifest": "org.jp_minerals.VESTA.yml",
+      "kind": "app",
+      "upstream": null,
+      "builds": [
+        { "branch": "master", "image": "gnome-50" }
+      ]
+    }
+  ]
+}
